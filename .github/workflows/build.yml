@@ -7,10 +7,15 @@ permissions:
 
 jobs:
   build:
-    # Hanya berjalan di repo private: EULA Aseprite melarang distribusi binary.
-    if: github.event.repository.private
     runs-on: windows-2022
     steps:
+      - name: Check Password Secret
+        shell: pwsh
+        env:
+          ARTIFACT_PASSWORD: ${{ secrets.ARTIFACT_PASSWORD }}
+        run: |
+          if ("$env:ARTIFACT_PASSWORD".Length -lt 16) { throw "Buat secret ARTIFACT_PASSWORD (minimal 16 karakter)" }
+
       - name: Install Build Tools
         run: choco install ninja innosetup -y --no-progress
 
@@ -84,10 +89,18 @@ jobs:
           $iss | Out-File aseprite.iss -Encoding utf8
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" aseprite.iss
 
+      - name: Encrypt Installer
+        shell: pwsh
+        env:
+          ARTIFACT_PASSWORD: ${{ secrets.ARTIFACT_PASSWORD }}
+        run: |
+          7z a -t7z -mhe=on "-p$env:ARTIFACT_PASSWORD" aseprite-setup.7z .\installer\aseprite-setup.exe
+          if ($LASTEXITCODE -ne 0) { throw "Enkripsi gagal" }
+
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
           name: Aseprite-Installer-${{ env.ASE_VER }}
-          path: installer/*.exe
+          path: aseprite-setup.7z
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
