@@ -9,7 +9,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Enable Long Paths
         run: git config --system core.longpaths true
@@ -53,7 +53,7 @@ jobs:
           Write-Host "Skia extracted successfully"
 
       - name: Initialize MSVC Environment
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: TheMrMilchmann/setup-msvc-dev@v4
 
       - name: Run CMake Configuration
         shell: powershell
