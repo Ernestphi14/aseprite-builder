@@ -54,6 +54,8 @@ jobs:
 
       - name: Initialize MSVC Environment
         uses: TheMrMilchmann/setup-msvc-dev@v4
+        with:
+          arch: x64
 
       - name: Run CMake Configuration
         shell: powershell
